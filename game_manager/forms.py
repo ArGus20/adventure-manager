@@ -11,14 +11,14 @@ class AdventureCreateForm(forms.ModelForm):
         fields = ("name", "description", "start_date", "difficulty", "adventure_setting")
         widgets = {
             "start_date": forms.DateInput(
-                attrs={"type":"date"}
+                attrs={"type": "date"}
             )
         }
 
     def clean_start_date(self):
-        start_date = self.cleaned_data["start_date"]
+        start_date = self.cleaned_data.get("start_date")
 
-        if start_date <= timezone.localdate():
+        if start_date and start_date <= timezone.localdate():
             raise ValidationError("It must be future date!")
 
         return start_date

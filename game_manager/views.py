@@ -185,35 +185,35 @@ class CharacterCreateView(LoginRequiredMixin, generic.CreateView):
     )
 
 
+class CharacterOwnerRequiredMixin(UserPassesTestMixin):
+    def test_func(self) -> bool:
+        character = self.get_object()
+        return character.user == self.request.user
+
+
 class CharacterUpdateView(
-    LoginRequiredMixin, UserPassesTestMixin, generic.UpdateView
+    LoginRequiredMixin, CharacterOwnerRequiredMixin, generic.UpdateView
 ):
-  model = Character
-  fields = ["character_name", "race", "gender", "character_class"]
-  template_name = "game_manager/character_form.html"
+    model = Character
+    fields = ["character_name", "race", "gender", "character_class"]
+    template_name = "game_manager/character_form.html"
 
-  def test_func(self):
-    return self.get_object().user == self.request.user
-
-  def get_success_url(self):
-    return reverse(
-        "game_manager:player-detail", kwargs={"pk": self.request.user.pk}
-    )
+    def get_success_url(self):
+        return reverse(
+            "game_manager:player-detail", kwargs={"pk": self.request.user.pk}
+        )
 
 
 class CharacterDeleteView(
-    LoginRequiredMixin, UserPassesTestMixin, generic.DeleteView
+    LoginRequiredMixin, CharacterOwnerRequiredMixin, generic.DeleteView
 ):
-  model = Character
-  template_name = "game_manager/character_confirm_delete.html"
+    model = Character
+    template_name = "game_manager/character_confirm_delete.html"
 
-  def test_func(self):
-    return self.get_object().user == self.request.user
-
-  def get_success_url(self):
-      return reverse(
-          "game_manager:player-detail", kwargs={"pk": self.request.user.pk}
-      )
+    def get_success_url(self):
+        return reverse(
+            "game_manager:player-detail", kwargs={"pk": self.request.user.pk}
+        )
 
 
 class ManagePlayerAdventuresView(LoginRequiredMixin, View):
